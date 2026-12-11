@@ -2,6 +2,7 @@ package cesur.dam.veterinaria;
 
 import cesur.dam.veterinaria.records.MascotaRecord;
 import cesur.dam.veterinaria.services.FicherosService;
+import cesur.dam.veterinaria.services.HibernateService;
 import cesur.dam.veterinaria.services.JdbcService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -13,6 +14,7 @@ public class Main {
     public static void main(String[] args) {
         FicherosService ficherosService = new FicherosService();
         JdbcService jdbcService = new JdbcService();
+        HibernateService hibernateService = new HibernateService();
 
         System.out.println("---- H1 leerMascotas ----");
         List<MascotaRecord> mascotas = ficherosService.leerMascotas("mascotas.json");
@@ -45,5 +47,10 @@ public class Main {
         for (Integer id : facturacion.keySet()) {
             System.out.println("Mascota " + id + ": " + facturacion.get(id));
         }
+
+        System.out.println("---- Hibernate ----");
+        System.out.println("Hibernate configurado correctamente");
+
+        hibernateService.cerrar();
     }
 }
