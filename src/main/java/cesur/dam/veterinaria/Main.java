@@ -2,6 +2,7 @@ package cesur.dam.veterinaria;
 
 import cesur.dam.veterinaria.records.MascotaRecord;
 import cesur.dam.veterinaria.services.FicherosService;
+import java.time.LocalDate;
 import java.util.List;
 
 public class Main {
@@ -15,5 +16,11 @@ public class Main {
         for (MascotaRecord mascota : mascotas) {
             System.out.println(mascota.nombre() + " (" + mascota.visitas().size() + " visitas)");
         }
+
+        System.out.println("---- H2 generarAgenda ----");
+        int visitasDia = ficherosService.generarAgenda(mascotas, LocalDate.of(2025, 1, 20), "agenda_2025-01-20.txt");
+        System.out.println("Visitas en la agenda del 2025-01-20: " + visitasDia);
+        int visitasVacio = ficherosService.generarAgenda(mascotas, LocalDate.of(2025, 1, 10), "agenda_2025-01-10.txt");
+        System.out.println("Visitas en la agenda del 2025-01-10: " + visitasVacio);
     }
 }
