@@ -1,5 +1,7 @@
 package cesur.dam.veterinaria;
 
+import cesur.dam.veterinaria.models.Mascota;
+import cesur.dam.veterinaria.models.Visita;
 import cesur.dam.veterinaria.records.MascotaRecord;
 import cesur.dam.veterinaria.services.FicherosService;
 import cesur.dam.veterinaria.services.HibernateService;
@@ -50,6 +52,30 @@ public class Main {
 
         System.out.println("---- Hibernate ----");
         System.out.println("Hibernate configurado correctamente");
+
+        System.out.println("---- H6 guardarMascotaConVisitas ----");
+        Mascota nuevo = new Mascota();
+        nuevo.setNombre("Rocky");
+        nuevo.setEspecie("Perro");
+        nuevo.setFechaNacimiento(LocalDate.of(2022, 5, 10));
+        nuevo.setNombreDueno("Pablo Ruiz");
+        nuevo.setUltimaVisita(LocalDate.of(2026, 12, 2));
+        nuevo.setTelefonoDueno("611000111");
+
+        Visita visita1 = new Visita();
+        visita1.setFecha(LocalDate.of(2026, 11, 3));
+        visita1.setMotivo("Vacunación");
+        visita1.setImporte(new BigDecimal("60.00"));
+        nuevo.addVisita(visita1);
+
+        Visita visita2 = new Visita();
+        visita2.setFecha(LocalDate.of(2026, 12, 2));
+        visita2.setMotivo("Revisión");
+        visita2.setImporte(new BigDecimal("25.00"));
+        nuevo.addVisita(visita2);
+
+        Mascota guardado = hibernateService.guardarMascotaConVisitas(nuevo);
+        System.out.println("Mascota guardado: " + guardado);
 
         hibernateService.cerrar();
     }
