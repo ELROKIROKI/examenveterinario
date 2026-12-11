@@ -2,6 +2,7 @@ package cesur.dam.veterinaria.services;
 
 import cesur.dam.veterinaria.models.Mascota;
 import cesur.dam.veterinaria.repositories.MascotaRepository;
+import java.util.Optional;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -38,6 +39,25 @@ public class HibernateService {
             Mascota guardado = mascotaRepository.save(mascota);
             tx.commit();
             return guardado;
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
+    }
+
+    public Optional<Mascota> buscarFichaCompleta(Integer id) {
+        if (id == null) {
+            throw new IllegalArgumentException("El id no puede ser nulo");
+        }
+
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            Optional<Mascota> ficha = mascotaRepository.findFichaCompleta(id);
+            tx.commit();
+            return ficha;
         } catch (RuntimeException ex) {
             if (tx.isActive()) {
                 tx.rollback();

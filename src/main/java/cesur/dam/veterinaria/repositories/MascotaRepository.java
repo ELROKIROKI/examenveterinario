@@ -17,4 +17,11 @@ public class MascotaRepository {
         this.sessionFactory.getCurrentSession().persist(mascota);
         return mascota;
     }
+
+    public Optional<Mascota> findFichaCompleta(Integer id) {
+        return this.sessionFactory.getCurrentSession()
+                .createQuery("FROM Mascota c LEFT JOIN FETCH c.visitas WHERE c.id = :id", Mascota.class)
+                .setParameter("id", id)
+                .uniqueResultOptional();
+    }
 }

@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public class Main {
 
@@ -76,6 +77,16 @@ public class Main {
 
         Mascota guardado = hibernateService.guardarMascotaConVisitas(nuevo);
         System.out.println("Mascota guardado: " + guardado);
+
+        System.out.println("---- H7 buscarFichaCompleta ----");
+        Optional<Mascota> ficha = hibernateService.buscarFichaCompleta(guardado.getId());
+        if (ficha.isPresent()) {
+            System.out.println(ficha.get());
+            for (Visita visita : ficha.get().getVisitas()) {
+                System.out.println("  " + visita);
+            }
+        }
+        System.out.println("¿Existe el mascota 9999?: " + hibernateService.buscarFichaCompleta(9999).isPresent());
 
         hibernateService.cerrar();
     }
