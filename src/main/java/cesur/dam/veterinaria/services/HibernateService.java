@@ -1,7 +1,9 @@
 package cesur.dam.veterinaria.services;
 
 import cesur.dam.veterinaria.models.Mascota;
+import cesur.dam.veterinaria.models.Visita;
 import cesur.dam.veterinaria.repositories.MascotaRepository;
+import cesur.dam.veterinaria.repositories.VisitaRepository;
 import java.util.Optional;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -12,10 +14,12 @@ public class HibernateService {
 
     private final SessionFactory sf;
     private final MascotaRepository mascotaRepository;
+    private final VisitaRepository visitaRepository;
 
     public HibernateService() {
         this.sf = new Configuration().configure().buildSessionFactory();
         this.mascotaRepository = new MascotaRepository(sf);
+        this.visitaRepository = new VisitaRepository(sf);
     }
 
     public void cerrar() {
@@ -58,6 +62,35 @@ public class HibernateService {
             Optional<Mascota> ficha = mascotaRepository.findFichaCompleta(id);
             tx.commit();
             return ficha;
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
+    }
+
+    public boolean moverVisita(Integer idVisita, Integer idMascotaDestino) {
+        if (idVisita == null || idMascotaDestino == null) {
+            throw new IllegalArgumentException("El id de la visita y el del mascota destino son obligatorios");
+        }
+
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            Optional<Visita> visita = visitaRepository.findById(idVisita);
+            Optional<Mascota> destino = mascotaRepository.findById(idMascotaDestino);
+
+            boolean movida = false;
+            if (visita.isPresent() && destino.isPresent()) {
+                Mascota origen = visita.get().getMascota();
+                origen.removeVisita(visita.get());
+                destino.get().addVisita(visita.get());
+                movida = true;
+            }
+
+            tx.commit();
+            return movida;
         } catch (RuntimeException ex) {
             if (tx.isActive()) {
                 tx.rollback();

@@ -24,4 +24,9 @@ public class MascotaRepository {
                 .setParameter("id", id)
                 .uniqueResultOptional();
     }
+
+    public Optional<Mascota> findById(Integer id) {
+        return Optional.ofNullable(
+                this.sessionFactory.getCurrentSession().find(Mascota.class, id));
+    }
 }

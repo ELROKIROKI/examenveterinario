@@ -88,6 +88,18 @@ public class Main {
         }
         System.out.println("¿Existe el mascota 9999?: " + hibernateService.buscarFichaCompleta(9999).isPresent());
 
+        System.out.println("---- H8 moverVisita ----");
+        Integer idVisita = guardado.getVisitas().get(0).getId();
+        System.out.println("Visita " + idVisita + " movida al mascota 1: " + hibernateService.moverVisita(idVisita, 1));
+        System.out.println("Visita 9999 movida al mascota 1: " + hibernateService.moverVisita(9999, 1));
+        Optional<Mascota> destino = hibernateService.buscarFichaCompleta(1);
+        if (destino.isPresent()) {
+            System.out.println(destino.get());
+            for (Visita visita : destino.get().getVisitas()) {
+                System.out.println("  " + visita);
+            }
+        }
+
         hibernateService.cerrar();
     }
 }
