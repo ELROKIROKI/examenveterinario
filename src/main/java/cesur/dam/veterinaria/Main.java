@@ -27,5 +27,9 @@ public class Main {
 
         System.out.println("---- Conexión JDBC ----");
         System.out.println("Conexión correcta: " + jdbcService.probarConexion());
+
+        System.out.println("---- H3 importarMascotas ----");
+        System.out.println("Mascotas importados (1ª vez): " + jdbcService.importarMascotas(mascotas));
+        System.out.println("Mascotas importados (2ª vez): " + jdbcService.importarMascotas(mascotas));
     }
 }

@@ -33,4 +33,71 @@ public class JdbcService {
             throw new RuntimeException("No se pudo conectar con la base de datos", e);
         }
     }
+
+    public int importarMascotas(List<MascotaRecord> mascotas) {
+        int importados = 0;
+        try (Connection conexion = abrirConexion()) {
+            conexion.setAutoCommit(false);
+            try {
+                for (MascotaRecord mascota : mascotas) {
+                    if (!existeMascota(conexion, mascota.nombre(), mascota.nombreDueno())) {
+                        int mascotaId = insertarMascota(conexion, mascota);
+                        for (VisitaRecord visita : mascota.visitas()) {
+                            insertarVisita(conexion, mascotaId, visita.fecha(), visita.motivo(), visita.importe());
+                        }
+                        importados++;
+                    }
+                }
+                conexion.commit();
+            } catch (SQLException e) {
+                conexion.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al importar los mascotas", e);
+        }
+        return importados;
+    }
+
+    private boolean existeMascota(Connection conexion, String nombre, String nombreDueno) throws SQLException {
+        String sql = "SELECT id FROM mascota WHERE nombre = ? AND nombre_dueno = ?";
+        try (PreparedStatement ps = conexion.prepareStatement(sql)) {
+            ps.setString(1, nombre);
+            ps.setString(2, nombreDueno);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    private int insertarMascota(Connection conexion, MascotaRecord mascota) throws SQLException {
+        String sql = "INSERT INTO mascota (nombre, especie, fecha_nacimiento, nombre_dueno, telefono_dueno, ultima_visita) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement ps = conexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, mascota.nombre());
+            ps.setString(2, mascota.especie());
+            // setObject acepta LocalDate y null; con setDate habría que convertir a java.sql.Date.
+            ps.setObject(3, mascota.fechaNacimiento());
+            ps.setString(4, mascota.nombreDueno());
+            ps.setString(5, mascota.telefonoDueno());
+            ps.setObject(6, mascota.ultimaVisita());
+            ps.executeUpdate();
+            try (ResultSet claves = ps.getGeneratedKeys()) {
+                claves.next();
+                return claves.getInt(1);
+            }
+        }
+    }
+
+    private void insertarVisita(Connection conexion, int mascotaId, LocalDate fecha, String motivo, BigDecimal importe)
+            throws SQLException {
+        String sql = "INSERT INTO visita (fecha, motivo, importe, mascota_id) VALUES (?, ?, ?, ?)";
+        try (PreparedStatement ps = conexion.prepareStatement(sql)) {
+            ps.setObject(1, fecha);
+            ps.setString(2, motivo);
+            ps.setBigDecimal(3, importe);
+            ps.setInt(4, mascotaId);
+            ps.executeUpdate();
+        }
+    }
 }
