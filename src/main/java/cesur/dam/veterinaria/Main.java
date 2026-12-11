@@ -2,6 +2,7 @@ package cesur.dam.veterinaria;
 
 import cesur.dam.veterinaria.records.MascotaRecord;
 import cesur.dam.veterinaria.services.FicherosService;
+import cesur.dam.veterinaria.services.JdbcService;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -9,6 +10,7 @@ public class Main {
 
     public static void main(String[] args) {
         FicherosService ficherosService = new FicherosService();
+        JdbcService jdbcService = new JdbcService();
 
         System.out.println("---- H1 leerMascotas ----");
         List<MascotaRecord> mascotas = ficherosService.leerMascotas("mascotas.json");
@@ -22,5 +24,8 @@ public class Main {
         System.out.println("Visitas en la agenda del 2025-01-20: " + visitasDia);
         int visitasVacio = ficherosService.generarAgenda(mascotas, LocalDate.of(2025, 1, 10), "agenda_2025-01-10.txt");
         System.out.println("Visitas en la agenda del 2025-01-10: " + visitasVacio);
+
+        System.out.println("---- Conexión JDBC ----");
+        System.out.println("Conexión correcta: " + jdbcService.probarConexion());
     }
 }
