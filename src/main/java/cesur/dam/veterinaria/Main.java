@@ -6,6 +6,7 @@ import cesur.dam.veterinaria.services.JdbcService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 public class Main {
 
@@ -38,5 +39,11 @@ public class Main {
         System.out.println("Visita registrada para el mascota 2: " + registrada);
         boolean noRegistrada = jdbcService.registrarVisita(999, LocalDate.of(2026, 12, 1), "Revisión", new BigDecimal("50.00"));
         System.out.println("Visita registrada para el mascota 999: " + noRegistrada);
+
+        System.out.println("---- H5 facturacionPorMascota ----");
+        Map<Integer, BigDecimal> facturacion = jdbcService.facturacionPorMascota();
+        for (Integer id : facturacion.keySet()) {
+            System.out.println("Mascota " + id + ": " + facturacion.get(id));
+        }
     }
 }

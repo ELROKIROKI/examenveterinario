@@ -142,4 +142,21 @@ public class JdbcService {
             ps.executeUpdate();
         }
     }
+
+    public Map<Integer, BigDecimal> facturacionPorMascota() {
+        String sql = "SELECT cl.id, COALESCE(SUM(ci.importe), 0) AS total "
+                + "FROM mascota cl LEFT JOIN visita ci ON ci.mascota_id = cl.id "
+                + "GROUP BY cl.id ORDER BY cl.id";
+        Map<Integer, BigDecimal> totales = new HashMap<>();
+        try (Connection conexion = abrirConexion();
+             PreparedStatement ps = conexion.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                totales.put(rs.getInt("id"), rs.getBigDecimal("total"));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al calcular la facturación", e);
+        }
+        return totales;
+    }
 }
