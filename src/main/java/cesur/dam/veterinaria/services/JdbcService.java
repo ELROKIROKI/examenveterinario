@@ -100,4 +100,46 @@ public class JdbcService {
             ps.executeUpdate();
         }
     }
+
+    public boolean registrarVisita(Integer mascotaId, LocalDate fecha, String motivo, BigDecimal importe) {
+        if (mascotaId == null || fecha == null || importe == null) {
+            throw new IllegalArgumentException("El mascota, la fecha y el importe son obligatorios");
+        }
+        try (Connection conexion = abrirConexion()) {
+            conexion.setAutoCommit(false);
+            try {
+                if (!existeMascotaPorId(conexion, mascotaId)) {
+                    return false;
+                }
+                insertarVisita(conexion, mascotaId, fecha, motivo, importe);
+                actualizarUltimaVisita(conexion, mascotaId, fecha);
+                conexion.commit();
+                return true;
+            } catch (SQLException e) {
+                conexion.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al registrar la visita", e);
+        }
+    }
+
+    private boolean existeMascotaPorId(Connection conexion, int mascotaId) throws SQLException {
+        String sql = "SELECT id FROM mascota WHERE id = ?";
+        try (PreparedStatement ps = conexion.prepareStatement(sql)) {
+            ps.setInt(1, mascotaId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    private void actualizarUltimaVisita(Connection conexion, int mascotaId, LocalDate fecha) throws SQLException {
+        String sql = "UPDATE mascota SET ultima_visita = ? WHERE id = ?";
+        try (PreparedStatement ps = conexion.prepareStatement(sql)) {
+            ps.setObject(1, fecha);
+            ps.setInt(2, mascotaId);
+            ps.executeUpdate();
+        }
+    }
 }

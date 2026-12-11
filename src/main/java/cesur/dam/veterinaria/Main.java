@@ -3,6 +3,7 @@ package cesur.dam.veterinaria;
 import cesur.dam.veterinaria.records.MascotaRecord;
 import cesur.dam.veterinaria.services.FicherosService;
 import cesur.dam.veterinaria.services.JdbcService;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -31,5 +32,11 @@ public class Main {
         System.out.println("---- H3 importarMascotas ----");
         System.out.println("Mascotas importados (1ª vez): " + jdbcService.importarMascotas(mascotas));
         System.out.println("Mascotas importados (2ª vez): " + jdbcService.importarMascotas(mascotas));
+
+        System.out.println("---- H4 registrarVisita ----");
+        boolean registrada = jdbcService.registrarVisita(2, LocalDate.of(2026, 12, 1), "Revisión", new BigDecimal("50.00"));
+        System.out.println("Visita registrada para el mascota 2: " + registrada);
+        boolean noRegistrada = jdbcService.registrarVisita(999, LocalDate.of(2026, 12, 1), "Revisión", new BigDecimal("50.00"));
+        System.out.println("Visita registrada para el mascota 999: " + noRegistrada);
     }
 }
