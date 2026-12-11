@@ -4,6 +4,8 @@ import cesur.dam.veterinaria.models.Mascota;
 import cesur.dam.veterinaria.models.Visita;
 import cesur.dam.veterinaria.repositories.MascotaRepository;
 import cesur.dam.veterinaria.repositories.VisitaRepository;
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -91,6 +93,25 @@ public class HibernateService {
 
             tx.commit();
             return movida;
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
+    }
+
+    public List<Visita> visitasCaras(BigDecimal importeMinimo) {
+        if (importeMinimo == null) {
+            throw new IllegalArgumentException("El importe mínimo no puede ser nulo");
+        }
+
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            List<Visita> visitas = visitaRepository.findVisitasCaras(importeMinimo);
+            tx.commit();
+            return visitas;
         } catch (RuntimeException ex) {
             if (tx.isActive()) {
                 tx.rollback();

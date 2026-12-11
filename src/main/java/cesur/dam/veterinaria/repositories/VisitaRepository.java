@@ -19,4 +19,12 @@ public class VisitaRepository {
         return Optional.ofNullable(
                 this.sessionFactory.getCurrentSession().find(Visita.class, id));
     }
+
+    public List<Visita> findVisitasCaras(BigDecimal importeMinimo) {
+        return this.sessionFactory.getCurrentSession()
+                .createQuery("SELECT ci FROM Visita ci JOIN FETCH ci.mascota "
+                        + "WHERE ci.importe > :minimo ORDER BY ci.importe DESC", Visita.class)
+                .setParameter("minimo", importeMinimo)
+                .getResultList();
+    }
 }

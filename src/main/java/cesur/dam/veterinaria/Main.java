@@ -100,6 +100,13 @@ public class Main {
             }
         }
 
+        System.out.println("---- H9 visitasCaras ----");
+        List<Visita> caras = hibernateService.visitasCaras(new BigDecimal("30"));
+        for (Visita visita : caras) {
+            System.out.println(visita.getFecha() + " | " + visita.getMotivo() + " | " + visita.getImporte()
+                    + " | " + visita.getMascota().getNombre() + " | " + visita.getMascota().getNombreDueno());
+        }
+
         hibernateService.cerrar();
     }
 }
